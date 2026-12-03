@@ -1,18 +1,12 @@
 from std.bit import pop_count
 
 def main() raises:
-    #comptime map_size_2: Int = map_size * map_size
     var map = List[Int256]()
 
-#    try: raises
     with open("input/day03", "r") as file:
         for line in file.read().splitlines():
             var value: Int256 = 0
-            for ch in line:
-                if ch == "#":
-                    value = (value) << 1 | 1
-                elif ch == ".":
-                    value = (value) << 1
+            for ch in line: value = (value  << Int256(1)) | Int256(1 if ch == "#" else 0)
             map.append(value)
 
     var squares: Int256 = 0
