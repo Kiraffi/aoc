@@ -1,4 +1,4 @@
-#compile with mojo build -O3 -D ASSERT=none day03_02_v2.mojo && time ./day03_02_v2
+#compile with mojo build -O3 -D ASSERT=none day_03_02_optimized.mojo && time ./day_03_02_optimized
 
 from std.bit import pop_count
 from std.time import perf_counter_ns
