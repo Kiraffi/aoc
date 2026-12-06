@@ -49,25 +49,22 @@ def add_row(mut map: MapType):
 
 def build_first_row(mut data: DataType, mut map: MapType, start_corner: ValueType) raises:
 
-    var edge = data[start_corner][0]
     add_row(map)
     map[0].append(start_corner)
-    map[0].append(edge)
-
-    remove_link(data, start_corner, edge)
+    var prev = start_corner
 
     var found = True
     while found:
         found = False
         # needs var to make owned type, cant use immmutable ref: for e or mutable ref: for ref e
-        for var e in data[edge]:
+        for var curr in data[prev]:
             #we found neighbour edge or corner piece, only continue if edge (len == 3)
-            var connections = len(data[e])
+            var connections = len(data[curr])
             if connections == 2 or connections == 3:
                 found = connections == 3
-                map[0].append(e)
-                remove_link(data, edge, e)
-                edge = e
+                map[0].append(curr)
+                remove_link(data, prev, curr)
+                prev = curr
                 break
 
 def build_rest_of_rows(mut data: DataType, mut map: MapType) raises:
@@ -82,8 +79,14 @@ def build_rest_of_rows(mut data: DataType, mut map: MapType) raises:
             if i > 0:
                 remove_link(data, curr_row[i], curr_row[i - 1])
 
-def build_grid(mut data: DataType, mut map: MapType, start_corner: ValueType) raises:
-    build_first_row(data, map, start_corner)
+def build_grid(mut data: DataType, mut map: MapType) raises:
+
+    #find a corner and start building edge/row from it
+    for i, item in enumerate(data):
+        if len(item) == 2:
+            build_first_row(data, map, i)
+            break
+    
     build_rest_of_rows(data, map)
 
 
@@ -96,11 +99,7 @@ def main() raises:
     var parsed = perf_counter_ns()
 
     var map = MapType()
-
-    for i, item in enumerate(data):
-        if len(item) == 2:
-            build_grid(data, map, i)
-            break
+    build_grid(data, map)
 
     var id1 = (0, 0)
     var id2 = (0, 0)
