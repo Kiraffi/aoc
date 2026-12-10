@@ -157,6 +157,8 @@ def cut_neighbours(mut map: MapType, y: Int) -> ColType:
     var nl = l & (r << 1)
     var nr = r & (l >> 1)
 
+    # cut the connections that dont have other direction connection
+    # like - in next to # or edges or corner pieces
     change |= set_row(map, TOP, y, nt)
     change |= set_row(map, BOTTOM, y, nb)
     change |= set_row(map, LEFT, y, nl)
@@ -174,15 +176,17 @@ def do_forced_connections(mut map: MapType, y: Int) -> ColType:
 
     var c2 = count_two_rows(t, b, l, r)
 
-    # Find neighbouring tiles that have exactly two connections
-    # and have a mandatory connection towards the current tile.
+    # we want to find the neighbours that have 2 connections, but only count those
+    # that are towards our cell
     var t2 = count_twos(map, y - 1) & get_row(map, BOTTOM, y - 1)
     var b2 = count_twos(map, y + 1) & get_row(map, TOP, y + 1)
     var l2 = (c2 & r) << 1
     var r2 = (c2 & l) >> 1
 
-    # If exactly two connections are mandatory, all other
-    # possible connections can be removed from that tile.
+    # now if we have 2 directions that are towards us forced,
+    # we need to also make it a connection between those 2, but only
+    # if its 2. Technically it would be broken if 3 directions are forced
+    # towards this middle cell
     var forced = count_two_rows(t2, b2, l2, r2)
 
     var change = ColType(0)
